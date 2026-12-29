@@ -271,17 +271,15 @@ if(!quieto){
  const pedi=()=>{if(!pide)pide=requestAnimationFrame(mide)};addEventListener('scroll',pedi,{passive:true});addEventListener('resize',pedi);mide();
 }
 
-/* formulario: FormSubmit lo reenvía al mail de Equipa */
-const DESTINO='b4a48ca8442968289ad64e3626df0b7a';
+/* formulario: Web3Forms lo reenvía al mail de Equipa (la clave es pública) */
 $('form').onsubmit=async e=>{
  e.preventDefault();const av=$('aviso'),b=$('enviar'),d=Object.fromEntries(new FormData(e.target));
  b.disabled=true;av.textContent='Enviando…';
- const lento=setTimeout(()=>av.textContent='Enviando. Puede tardar hasta dos minutos, no cierre esta página.',6000);
- try{const q=await fetch('https://formsubmit.co/ajax/'+DESTINO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({Nombre:d.nombre,Empresa:d.empresa,Mail:d.mail,'Número':d.telefono,Mensaje:d.mensaje,_honey:d._honey,_replyto:d.mail,_subject:'Pedido de cotización de '+d.empresa,_template:'table'})});
-  const r=await q.json();if(!q.ok||String(r.success)!=='true')throw 0;
-  e.target.reset();auto='';av.textContent='Recibimos tu mensaje. La respuesta llegará por mail.'}
- catch{av.textContent='No pudimos confirmar el envío. Puede escribirnos por WhatsApp al 096 212 639.'}
- clearTimeout(lento);b.disabled=false;
+ try{const q=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:'04216b81-911f-4c87-9265-18fb8a125463',subject:'Pedido de cotización de '+d.empresa,from_name:'Web de Equipa',replyto:d.mail,botcheck:d._honey,Nombre:d.nombre,Empresa:d.empresa,Mail:d.mail,'Número':d.telefono||'No indicado',Mensaje:d.mensaje})});
+  const r=await q.json();if(!q.ok||r.success!==true)throw 0;
+  e.target.reset();auto='';av.textContent='Recibimos el mensaje. La respuesta llegará por mail.'}
+ catch{av.textContent='No pudimos confirmar el envío. También respondemos por WhatsApp, al 096 212 639.'}
+ b.disabled=false;
 };
 }
 </script>
