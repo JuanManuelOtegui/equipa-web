@@ -276,11 +276,12 @@ const DESTINO='b4a48ca8442968289ad64e3626df0b7a';
 $('form').onsubmit=async e=>{
  e.preventDefault();const av=$('aviso'),b=$('enviar'),d=Object.fromEntries(new FormData(e.target));
  b.disabled=true;av.textContent='Enviando…';
+ const lento=setTimeout(()=>av.textContent='Enviando. Puede tardar hasta dos minutos, no cierre esta página.',6000);
  try{const q=await fetch('https://formsubmit.co/ajax/'+DESTINO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({Nombre:d.nombre,Empresa:d.empresa,Mail:d.mail,'Número':d.telefono,Mensaje:d.mensaje,_honey:d._honey,_replyto:d.mail,_subject:'Pedido de cotización de '+d.empresa,_template:'table'})});
   const r=await q.json();if(!q.ok||String(r.success)!=='true')throw 0;
   e.target.reset();auto='';av.textContent='Recibimos tu mensaje. La respuesta llegará por mail.'}
- catch{av.textContent='No se pudo enviar. Intentá nuevamente o escribinos por WhatsApp al 096 212 639.'}
- b.disabled=false;
+ catch{av.textContent='No pudimos confirmar el envío. Puede escribirnos por WhatsApp al 096 212 639.'}
+ clearTimeout(lento);b.disabled=false;
 };
 }
 </script>
